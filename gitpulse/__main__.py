@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .analyzers import ANALYZERS
 from .core import SEVERITY_ORDER
+from .report import render
 
 
 def run(root: Path):
@@ -17,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(prog="gitpulse", description="Check repository health.")
     parser.add_argument("path", nargs="?", default=".")
     parser.add_argument("--json", metavar="FILE", help="also save the report as JSON")
+    parser.add_argument("--html", metavar="FILE", help="also save the report as a web page")
     parser.add_argument(
         "--fail-on", choices=list(SEVERITY_ORDER),
         help="exit with code 1 if there is a finding of this severity or worse",
@@ -33,6 +35,10 @@ def main():
     if args.json:
         report = json.dumps([asdict(f) for f in findings], indent=2)
         Path(args.json).write_text(report, encoding="utf-8")
+
+    if args.html:
+        page = render(findings, root.resolve().name)
+        Path(args.html).write_text(page, encoding="utf-8")
 
     if args.fail_on:
         limit = SEVERITY_ORDER[args.fail_on]
