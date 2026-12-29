@@ -1,5 +1,6 @@
 import argparse
 import json
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
@@ -16,6 +17,10 @@ def main():
     parser = argparse.ArgumentParser(prog="gitpulse", description="Check repository health.")
     parser.add_argument("path", nargs="?", default=".")
     parser.add_argument("--json", metavar="FILE", help="also save the report as JSON")
+    parser.add_argument(
+        "--fail-on", choices=list(SEVERITY_ORDER),
+        help="exit with code 1 if there is a finding of this severity or worse",
+    )
     args = parser.parse_args()
     root = Path(args.path)
     if not root.is_dir():
@@ -28,6 +33,11 @@ def main():
     if args.json:
         report = json.dumps([asdict(f) for f in findings], indent=2)
         Path(args.json).write_text(report, encoding="utf-8")
+
+    if args.fail_on:
+        limit = SEVERITY_ORDER[args.fail_on]
+        if any(SEVERITY_ORDER[f.severity] <= limit for f in findings):
+            sys.exit(1)
 
 
 if __name__ == "__main__":
