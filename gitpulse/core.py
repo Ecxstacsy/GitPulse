@@ -2,7 +2,10 @@ import ast
 from dataclasses import dataclass
 from pathlib import Path
 
-SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", "build", "dist"}
+SKIP_DIRS = {
+    ".git", ".venv", "venv", "env", ".tox", "site-packages",
+    "node_modules", "__pycache__", "build", "dist",
+}
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2}
 
 
