@@ -1,4 +1,4 @@
 """Every analyzer is a function: analyze(root: Path) -> list[Finding]."""
-from . import dependencies, duplicates, unused
+from . import dependencies, duplicates, syntax, unused
 
-ANALYZERS = [duplicates.analyze, unused.analyze, dependencies.analyze]
+ANALYZERS = [syntax.analyze, duplicates.analyze, unused.analyze, dependencies.analyze]
