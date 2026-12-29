@@ -14,8 +14,8 @@ ROUTE_DECORATORS = [
 ]
 
 
-def analyze(root):
-    files = [p for p in iter_files(root, "*.py") if parse_ok(p)]
+def analyze(root, exclude=()):
+    files = [p for p in iter_files(root, "*.py", exclude) if parse_ok(p)]
     if not files:
         return []
     scanner = vulture.Vulture(ignore_decorators=ROUTE_DECORATORS)

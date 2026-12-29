@@ -5,9 +5,9 @@ from ..core import Finding, iter_files, parse
 MIN_NODES = 20  # ignore very small functions
 
 
-def analyze(root):
+def analyze(root, exclude=()):
     seen, findings = {}, []
-    for path in iter_files(root, "*.py"):
+    for path in iter_files(root, "*.py", exclude):
         tree = parse(path)
         if tree is None:
             continue

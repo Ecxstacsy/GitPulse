@@ -9,14 +9,18 @@ from .core import SEVERITY_ORDER
 from .report import render
 
 
-def run(root: Path):
-    findings = [f for analyze in ANALYZERS for f in analyze(root)]
+def run(root: Path, exclude=()):
+    findings = [f for analyze in ANALYZERS for f in analyze(root, exclude)]
     return sorted(findings, key=lambda f: (SEVERITY_ORDER[f.severity], f.file, f.line))
 
 
 def main():
     parser = argparse.ArgumentParser(prog="gitpulse", description="Check repository health.")
     parser.add_argument("path", nargs="?", default=".")
+    parser.add_argument(
+        "--exclude", action="append", default=[], metavar="PATTERN",
+        help="skip matching files or folders (can be repeated)",
+    )
     parser.add_argument("--json", metavar="FILE", help="also save the report as JSON")
     parser.add_argument("--html", metavar="FILE", help="also save the report as a web page")
     parser.add_argument(
@@ -28,7 +32,7 @@ def main():
     if not root.is_dir():
         parser.error(f"not a folder: {root}")
 
-    findings = run(root)
+    findings = run(root, args.exclude)
     for f in findings:
         print(f"[{f.severity.upper()}] {f.file}:{f.line} {f.message}")
     print(f"\n{len(findings)} finding(s).")
