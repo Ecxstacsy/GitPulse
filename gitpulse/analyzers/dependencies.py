@@ -9,9 +9,9 @@ def is_pinned(spec):
     return any("==" in part and "*" not in part for part in requirement.split(","))
 
 
-def analyze(root):
+def analyze(root, exclude=()):
     findings = []
-    for path in iter_files(root, "requirements*.txt"):
+    for path in iter_files(root, "requirements*.txt", exclude):
         for number, line in enumerate(read_text(path).splitlines(), 1):
             spec = line.split("#")[0].strip()
             if spec and not spec.startswith("-") and not is_pinned(spec):
